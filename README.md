@@ -22,7 +22,7 @@ This MCP server uses a one-time manual login script (`capture_login.py`). It ope
 1. Clone the repository: `git clone https://github.com/drtagkim/naver_blog_mcp`
 2. Create and activate a Virtual Environment: `python -m venv venv` and `venv\Scripts\activate` (Windows)
 3. Install dependencies: `pip install mcp playwright camoufox[geoip] python-dotenv`
-4. Install Playwright browsers: `playwright install --with-deps`
+4. Install Playwright browsers (specifically Firefox, which Camoufox uses): `playwright install firefox`
 
 ## How to Set Up Authentication (First Time Only)
 1. Run the session capture script:
