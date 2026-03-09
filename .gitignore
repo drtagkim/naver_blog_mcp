@@ -40,3 +40,5 @@ venv.bak/
 # Project-specific temp
 tmp/
 *.log
+session_state.json
+temp_clipboard.txt

@@ -1,15 +1,39 @@
 # 0.0.1 Naver Blog MCP Init
 
-This repository is initialized for creating a Model Context Protocol (MCP) server that controls Naver Blog using a stealth browser mechanism to avoid AI detection.
+This repository is initialized for creating a Model Context Protocol (MCP) server that controls Naver Blog using **Camoufox** (a stealth anti-detect browser) to effectively avoid AI/bot detection.
 
 ## Version
 - 0.0.1
 
-## Features to Implement
-- [ ] Stealth browser integration (Playwright/Selenium)
-- [ ] Naver login automation and session management
-- [ ] Direct clipboard injection and SmartEditor 3.0 manipulation
-- [ ] Local scheduling and execution without exposing credentials
+## Features Built
+- [x] Stealth browser integration using **Camoufox** (anti-detect Firefox)
+- [x] Secure manual login session capture (No hardcoded credentials)
+- [x] Direct clipboard injection for Korean text and SmartEditor 2026 workarounds
+- [x] Ready to be used as an MCP Server (`FastMCP`)
 
-## Usage
-*TBD*
+## Security & Privacy (Important!)
+**Your Naver ID and Password are NEVER stored in this repository.**
+This MCP server uses a one-time manual login script (`capture_login.py`). It opens a browser where you manually log in to Naver. Once logged in, it extracts the session (cookies/storage) into a local file named `session_state.json`. 
+
+- `session_state.json` is strictly added to `.gitignore` and **will never be uploaded to GitHub**.
+- Anyone cloning this repository must run `capture_login.py` themselves to authenticate with their own Naver accounts securely.
+
+## Installation for Other Users
+1. Clone the repository: `git clone https://github.com/drtagkim/naver_blog_mcp`
+2. Create and activate a Virtual Environment: `python -m venv venv` and `venv\Scripts\activate` (Windows)
+3. Install dependencies: `pip install mcp playwright camoufox[geoip] python-dotenv`
+4. Install Playwright browsers: `playwright install --with-deps`
+
+## How to Set Up Authentication (First Time Only)
+1. Run the session capture script:
+   ```bash
+   python capture_login.py
+   ```
+2. A stealth browser will open. **Log in to your Naver account manually**.
+3. Once the main Naver page loads, the script will automatically save your session to `session_state.json` and close the browser.
+
+## Running the MCP Server
+- Start the server using the command configured in your MCP client (e.g., Cursor, VS Code):
+  ```bash
+  python naver_blog_mcp.py
+  ```
