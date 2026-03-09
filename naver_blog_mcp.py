@@ -6,62 +6,122 @@ import editor_automation
 
 # Initialize FastMCP Server
 mcp = FastMCP("NaverBlogMCP")
+manager = BrowserManager()
+editor_page = None
 
 @mcp.tool()
-async def naver_blog_post(title: str, content: str) -> str:
+async def open_editor() -> str:
     """
-    Automates posting to a Naver Blog using a stealth browser (Camoufox).
-    This tool safely bypasses AI/Bot detection and SmartEditor 2026 bugs.
-    
-    Args:
-        title (str): The title of the blog post.
-        content (str): The HTML or plain text content of the blog post body.
+    Step 1: Opens the Naver Blog SmartEditor using the stealth session.
+    Must be called before any other editor actions.
     """
-    manager = BrowserManager()
-    
+    global editor_page
     try:
         page = await manager.launch_stealth_browser()
-        
-        # Determine the user's blog URL dynamically
         await page.goto("https://section.blog.naver.com/BlogHome.naver")
         await asyncio.sleep(2)
         
-        # Naver Blog usually has a "Write" (글쓰기) button that directs to the editor
         write_btn = page.locator("a.btn_write")
         if await write_btn.count() == 0:
-             return "Error: Could not find the 'Write' button. Session might be invalid or UI changed."
+             return "Error: Could not find the 'Write' button. Session might be invalid."
         
-        # Click to open the editor. It often opens in a new tab.
         async with page.context.expect_page() as new_page_info:
             await write_btn.click()
         
         editor_page = await new_page_info.value
         await editor_page.wait_for_load_state("networkidle")
-        await asyncio.sleep(3) # Wait for React components to fully hydrate
-        
-        # 1. Type Title safely
+        await asyncio.sleep(3)
+        return "Editor successfully opened."
+    except Exception as e:
+        return f"Failed to open editor: {str(e)}"
+
+@mcp.tool()
+async def type_title(title: str) -> str:
+    """
+    Step 2: Enters the given title into the SmartEditor safely.
+    Requires open_editor() to have been called first.
+    """
+    global editor_page
+    if not editor_page:
+        return "Error: Editor is not open. Call open_editor() first."
+    try:
         await editor_automation.type_title(editor_page, title)
-        
-        # 2. Paste Body safely
+        return "Title successfully typed."
+    except Exception as e:
+         return f"Failed to type title: {str(e)}"
+
+@mcp.tool()
+async def insert_quote(quote: str, source: str = "") -> str:
+    """
+    Step 3 (Optional): Inserts a styled Quote (인용구) block into the body.
+    Requires open_editor() to have been called first.
+    """
+    global editor_page
+    if not editor_page:
+        return "Error: Editor is not open. Call open_editor() first."
+    try:
+        await editor_automation.insert_quote_block(editor_page, quote, source)
+        return "Quote block successfully inserted."
+    except Exception as e:
+         return f"Failed to insert quote: {str(e)}"
+
+@mcp.tool()
+async def paste_body(content: str) -> str:
+    """
+    Step 4: Pastes the main body content safely (bypassing Ctrl+A bugs).
+    Requires open_editor() to have been called first.
+    """
+    global editor_page
+    if not editor_page:
+        return "Error: Editor is not open. Call open_editor() first."
+    try:
         await editor_automation.paste_body(editor_page, content)
-        
-        # 3. Publish
+        return "Body content successfully pasted."
+    except Exception as e:
+         return f"Failed to paste body: {str(e)}"
+
+@mcp.tool()
+async def publish_post() -> str:
+    """
+    Step 5: Finalizes and publishes the post, then closes the browser.
+    Requires open_editor() to have been called first.
+    """
+    global editor_page
+    if not editor_page:
+        return "Error: Editor is not open. Call open_editor() first."
+    try:
         await editor_automation.publish_post(editor_page)
-        
-        # Log success
         post_url = editor_page.url
         with open("posted_articles.txt", "a", encoding="utf-8") as f:
-            f.write(f"Title: {title} | URL: {post_url}\n")
-            
-        return f"Successfully posted '{title}' to Naver Blog! URL: {post_url}"
-
+            f.write(f"URL: {post_url}\\n")
+        return f"Post successfully published! URL: {post_url}"
     except Exception as e:
-        return f"Failed to post to Naver Blog: {str(e)}"
-    
+         return f"Failed to publish: {str(e)}"
     finally:
-        await manager.close()
+         await manager.close()
+         editor_page = None
+
+@mcp.tool()
+async def naver_blog_post_all_in_one(title: str, content: str, quote: str = "", quote_source: str = "") -> str:
+    """
+    Convenience Step: Performs all steps (open, title, quote, body, publish) in one go.
+    """
+    res1 = await open_editor()
+    if "Error" in res1 or "Failed" in res1: return res1
+    
+    res2 = await type_title(title)
+    if "Error" in res2 or "Failed" in res2: return res2
+    
+    if quote:
+        res3 = await insert_quote(quote, quote_source)
+        if "Error" in res3 or "Failed" in res3: return res3
+        
+    res4 = await paste_body(content)
+    if "Error" in res4 or "Failed" in res4: return res4
+    
+    res5 = await publish_post()
+    return res5
 
 
 if __name__ == "__main__":
-    # Run the MCP server via standard input/output
     mcp.run()
