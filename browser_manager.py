@@ -17,8 +17,9 @@ class BrowserManager:
         if not os.path.exists(self.session_path):
             raise Exception(f"Session state file '{self.session_path}' not found. Please run capture_login.py first.")
 
-        # Launch Camoufox headlessly for MCP background operation
-        self.browser_ctx = AsyncCamoufox(headless=True)
+        # Launch Camoufox in visible mode — headless mode causes Naver's React 
+        # anti-bot layer to reject simulated mouse events (isTrusted check)
+        self.browser_ctx = AsyncCamoufox(headless=False)
         self.browser = await self.browser_ctx.__aenter__()
         
         # Load the authenticated context

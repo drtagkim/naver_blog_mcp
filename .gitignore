@@ -42,3 +42,4 @@ tmp/
 *.log
 session_state.json
 temp_clipboard.txt
+open_blog.py

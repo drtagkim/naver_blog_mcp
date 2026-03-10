@@ -10,7 +10,7 @@ manager = BrowserManager()
 editor_page = None
 
 @mcp.tool()
-async def open_editor() -> str:
+async def open_editor(blog_id: str = "snumuse") -> str:
     """
     Step 1: Opens the Naver Blog SmartEditor using the stealth session.
     Must be called before any other editor actions.
@@ -18,20 +18,18 @@ async def open_editor() -> str:
     global editor_page
     try:
         page = await manager.launch_stealth_browser()
-        await page.goto("https://section.blog.naver.com/BlogHome.naver")
-        await asyncio.sleep(2)
         
-        write_btn = page.locator("a.btn_write")
-        if await write_btn.count() == 0:
-             return "Error: Could not find the 'Write' button. Session might be invalid."
+        editor_url = f"https://blog.naver.com/{blog_id}/postwrite"
+        await page.goto(editor_url)
         
-        async with page.context.expect_page() as new_page_info:
-            await write_btn.click()
-        
-        editor_page = await new_page_info.value
+        editor_page = page
         await editor_page.wait_for_load_state("networkidle")
-        await asyncio.sleep(3)
-        return "Editor successfully opened."
+        await asyncio.sleep(5) # Wait for React to hydrate
+        
+        if "nidlogin" in editor_page.url:
+             return "Error: Session is invalid. Redirected to login page. Please re-run capture_login.py"
+             
+        return f"Editor successfully opened for {blog_id}."
     except Exception as e:
         return f"Failed to open editor: {str(e)}"
 
@@ -102,11 +100,11 @@ async def publish_post() -> str:
          editor_page = None
 
 @mcp.tool()
-async def naver_blog_post_all_in_one(title: str, content: str, quote: str = "", quote_source: str = "") -> str:
+async def naver_blog_post_all_in_one(title: str, content: str, quote: str = "", quote_source: str = "", blog_id: str = "snumuse") -> str:
     """
     Convenience Step: Performs all steps (open, title, quote, body, publish) in one go.
     """
-    res1 = await open_editor()
+    res1 = await open_editor(blog_id)
     if "Error" in res1 or "Failed" in res1: return res1
     
     res2 = await type_title(title)
