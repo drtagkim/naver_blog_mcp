@@ -110,9 +110,13 @@ async def naver_blog_post_all_in_one(title: str, content: str, quote: str = "", 
     res2 = await type_title(title)
     if "Error" in res2 or "Failed" in res2: return res2
     
+    # Merge quote into content so it's processed sequentially by paste_body
+    # without being erased by Ctrl+A in paste_body.
     if quote:
-        res3 = await insert_quote(quote, quote_source)
-        if "Error" in res3 or "Failed" in res3: return res3
+        quote_tag = f"[QUOTE]{quote}[/QUOTE]\n"
+        if quote_source:
+             quote_tag += f"{quote_source}\n"
+        content = quote_tag + "\n" + content
         
     res4 = await paste_body(content)
     if "Error" in res4 or "Failed" in res4: return res4

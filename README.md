@@ -1,15 +1,17 @@
-# 0.0.1 Naver Blog MCP Init
+# 0.0.2 Naver Blog MCP Init
 
 This repository is initialized for creating a Model Context Protocol (MCP) server that controls Naver Blog using **Camoufox** (a stealth anti-detect browser) to effectively avoid AI/bot detection.
 
 ## Version
-- 0.0.1
+- 0.0.2
 
 ## Features Built
 - [x] Stealth browser integration using **Camoufox** (anti-detect Firefox)
 - [x] Secure manual login session capture (No hardcoded credentials)
 - [x] Direct clipboard injection for Korean text and SmartEditor 2026 workarounds
 - [x] Ready to be used as an MCP Server (`FastMCP`)
+- **[v0.0.2 Update]** Robust content layout management (Inline `[QUOTE]` insertion via `paste_body` sequential typing)
+- **[v0.0.2 Update]** SmartEditor scrolling fixes (`window.scrollTo(0, 0)`) to ensure exact coordinate-based publish button clicks for long manuscripts
 
 ## Security & Privacy (Important!)
 **Your Naver ID and Password are NEVER stored in this repository.**
